@@ -1,4 +1,5 @@
 import { useEffect, useState, createContext, useContext, useCallback } from 'react';
+import { isStandalone } from '../install.js';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   House, Users, Send, RotateCcwClock, Settings, ChevronLeft, IndianRupee, Check, Megaphone, FileText, Loader, WhatsApp,
@@ -188,6 +189,7 @@ export function BottomNav({ pending = 0 }) {
               <span className={`role-pill sm ${user.role}`}>{user.role === 'admin' ? 'Admin' : 'Teacher'}</span>
             </span>
           </div>
+          {!isStandalone() && <button className="side-btn" onClick={() => window.dispatchEvent(new Event('umbrella:install'))}>⬇ Install the app</button>}
           <button className="side-btn ghost" onClick={logout}>⎋ Sign out</button>
         </div>
       )}

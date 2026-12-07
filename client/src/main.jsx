@@ -1,9 +1,11 @@
+import './install.js'; // first: catch the browser's install offer as early as possible
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './auth.jsx';
 import { ToastProvider } from './components/ui.jsx';
 import InstallBanner from './components/InstallBanner.jsx';
+import { InstallSheetHost } from './components/InstallSheet.jsx';
 import App from './App.jsx';
 import './styles.css';
 import './dashboard.css';
@@ -23,6 +25,7 @@ createRoot(document.getElementById('root')).render(
         <ToastProvider>
           <App />
           <InstallBanner />
+          <InstallSheetHost />
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
