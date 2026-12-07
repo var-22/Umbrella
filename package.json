@@ -1,0 +1,15 @@
+{
+  "name": "learning-umbrella",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Learning Umbrella - school-to-parent WhatsApp messaging",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c red,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

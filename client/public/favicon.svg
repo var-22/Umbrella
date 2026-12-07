@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 106">
+  <defs>
+    <linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff"/><stop offset="1" stop-color="#1e88e5"/></linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d27ae6"/><stop offset="1" stop-color="#8e24aa"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6e36b"/><stop offset="1" stop-color="#43a047"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b39ddb"/><stop offset="1" stop-color="#5e35b1"/></linearGradient>
+    <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#66bb6a"/><stop offset="1" stop-color="#2e7d32"/></linearGradient>
+  </defs>
+  <path d="M60 54 V90 a8 8 0 0 1 -16 0" fill="none" stroke="url(#stem)" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M60 11 V2" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#fff" stroke-width=".9" stroke-linejoin="round">
+    <path d="M60 10 Q18 14 10 56 Q20 49 30 56 Q38 22 60 10 Z" fill="url(#g0)"/>
+    <path d="M60 10 Q38 22 30 56 Q40 49 50 56 Q52 24 60 10 Z" fill="url(#g1)"/>
+    <path d="M60 10 Q52 24 50 56 Q60 49 70 56 Q68 24 60 10 Z" fill="url(#g2)"/>
+    <path d="M60 10 Q68 24 70 56 Q80 49 90 56 Q82 22 60 10 Z" fill="url(#g3)"/>
+    <path d="M60 10 Q82 22 90 56 Q100 49 110 56 Q102 14 60 10 Z" fill="url(#g4)"/>
+  </g>
+  <path d="M60 12 Q26 16 17 44 Q34 26 60 18 Q86 26 103 44 Q94 16 60 12 Z" fill="url(#gloss)"/>
+</svg>

@@ -1,0 +1,26 @@
+services:
+  umbrella:
+    build: .
+    image: learning-umbrella:latest
+    container_name: learning-umbrella
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - path: server/.env
+        required: false
+    environment:
+      PORT: 4000
+      # no proxy in front of the app on this computer
+      TRUST_PROXY: 0
+      DATA_DIR: /app/data
+      # Ollama runs on the host computer; reach it from inside the container
+      OLLAMA_URL: http://host.docker.internal:11434,http://host.docker.internal:21434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # SQLite database + saved WhatsApp login (survives rebuilds)
+      - umbrella-data:/app/data
+
+volumes:
+  umbrella-data:

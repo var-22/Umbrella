@@ -1,0 +1,25 @@
+# HTTPS for The Learning Umbrella. Caddy gets and renews the certificate by itself.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# uploads: PDFs up to 50 MB (the app checks the exact limit)
+	request_body {
+		max_size 60MB
+	}
+
+	reverse_proxy umbrella:4000 {
+		# the AI Writer streams words live: don't buffer
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

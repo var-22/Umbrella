@@ -1,0 +1,97 @@
+/* ============================================================
+   App colour themes. Every themed colour in the app comes from
+   these variables, so switching data-theme on <html> recolours it.
+   ============================================================ */
+:root,
+[data-theme="sunset"] {
+  --t-a: #ff7a1f;          /* gradient start */
+  --t-b: #ff4b4b;          /* gradient middle */
+  --t-c: #ff3d6e;          /* gradient end */
+  --t-d: #ff7aa8;          /* light gradient tail */
+  --t-accent: #f04e23;     /* links, icons, active text */
+  --t-accent-dark: #d9411a;
+  --t-50: #fff4f1;
+  --t-100: #ffe8e6;
+  --t-200: #ffd0c8;
+  --t-bg1: #fff7f4;
+  --t-bg2: #fff0f2;
+  --t-bg3: #fdeef3;
+  --t-line: #fbe2e5;
+  --t-line-strong: #f3cfd2;
+  --t-shadow: 230, 60, 90;  /* r,g,b for soft shadows */
+  --t-glow: 255, 60, 90;    /* r,g,b for coloured glows */
+  --t-deep: 190, 20, 70;
+}
+[data-theme="ocean"] {
+  --t-a: #22c1ee; --t-b: #2f7bff; --t-c: #4f46e5; --t-d: #7aa8ff;
+  --t-accent: #2563eb; --t-accent-dark: #1d4ed8;
+  --t-50: #f0f6ff; --t-100: #e2edff; --t-200: #c7dbff;
+  --t-bg1: #f5f9ff; --t-bg2: #eef4ff; --t-bg3: #eaf0fd;
+  --t-line: #dde8fb; --t-line-strong: #c9d9f5;
+  --t-shadow: 50, 90, 200; --t-glow: 40, 110, 255; --t-deep: 30, 50, 170;
+}
+[data-theme="royal"] {
+  --t-a: #c26bff; --t-b: #8b5cf6; --t-c: #6d28d9; --t-d: #b794ff;
+  --t-accent: #7c3aed; --t-accent-dark: #6d28d9;
+  --t-50: #f7f2ff; --t-100: #efe6ff; --t-200: #ddccff;
+  --t-bg1: #faf6ff; --t-bg2: #f4eeff; --t-bg3: #f1ebfd;
+  --t-line: #ebe0fb; --t-line-strong: #dccbf5;
+  --t-shadow: 110, 60, 200; --t-glow: 130, 70, 255; --t-deep: 80, 30, 160;
+}
+[data-theme="emerald"] {
+  --t-a: #34d399; --t-b: #10b981; --t-c: #0d9488; --t-d: #6ee7b7;
+  --t-accent: #059669; --t-accent-dark: #047857;
+  --t-50: #effcf6; --t-100: #dcf7ec; --t-200: #b5ecd7;
+  --t-bg1: #f4fcf8; --t-bg2: #ecf9f3; --t-bg3: #e8f6f0;
+  --t-line: #d7f0e5; --t-line-strong: #c1e6d6;
+  --t-shadow: 20, 140, 100; --t-glow: 16, 185, 129; --t-deep: 6, 95, 70;
+}
+[data-theme="rose"] {
+  --t-a: #fb7185; --t-b: #f43f5e; --t-c: #db2777; --t-d: #f9a8d4;
+  --t-accent: #e11d48; --t-accent-dark: #be123c;
+  --t-50: #fff1f4; --t-100: #ffe4ea; --t-200: #fecdd8;
+  --t-bg1: #fff6f8; --t-bg2: #ffeff3; --t-bg3: #fdecf2;
+  --t-line: #fbe0e7; --t-line-strong: #f5cad6;
+  --t-shadow: 220, 40, 90; --t-glow: 244, 63, 94; --t-deep: 160, 20, 70;
+}
+[data-theme="gold"] {
+  --t-a: #fbbf24; --t-b: #f59e0b; --t-c: #ea580c; --t-d: #fcd34d;
+  --t-accent: #d97706; --t-accent-dark: #b45309;
+  --t-50: #fffaeb; --t-100: #fef3d7; --t-200: #fde5ad;
+  --t-bg1: #fffbf2; --t-bg2: #fff7e8; --t-bg3: #fdf3e3;
+  --t-line: #f8ead0; --t-line-strong: #f0dbb4;
+  --t-shadow: 200, 120, 20; --t-glow: 245, 158, 11; --t-deep: 160, 80, 10;
+}
+[data-theme="midnight"] {
+  --t-a: #475569; --t-b: #1e293b; --t-c: #0f172a; --t-d: #64748b;
+  --t-accent: #1e293b; --t-accent-dark: #0f172a;
+  --t-50: #f4f6fa; --t-100: #e8ecf3; --t-200: #d2d9e6;
+  --t-bg1: #f7f8fb; --t-bg2: #f1f3f8; --t-bg3: #eceff5;
+  --t-line: #e3e7ef; --t-line-strong: #cfd6e2;
+  --t-shadow: 30, 40, 70; --t-glow: 40, 55, 95; --t-deep: 10, 15, 35;
+}
+
+/* map the older variable names onto the theme */
+:root, [data-theme] {
+  --orange: var(--t-a);
+  --pink: var(--t-c);
+  --accent: var(--t-accent);
+  --accent-600: var(--t-accent-dark);
+  --accent-50: var(--t-50);
+  --accent-100: var(--t-100);
+  --accent-200: var(--t-200);
+  --bg: var(--t-bg1);
+  --card-tint: var(--t-50);
+  --line: var(--t-line);
+  --line-strong: var(--t-line-strong);
+  --grad: linear-gradient(118deg, var(--t-a) 0%, var(--t-b) 52%, var(--t-c) 100%);
+  --g1: var(--t-a);
+  --g2: var(--t-c);
+  --g-btn: linear-gradient(120deg, var(--t-a) 0%, var(--t-b) 55%, var(--t-c) 100%);
+  --soft-pink: var(--t-100);
+}
+
+/* smooth recolour when switching */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease, box-shadow .35s ease !important;
+}

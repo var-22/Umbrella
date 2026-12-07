@@ -1,0 +1,135 @@
+/* ============================================================
+   Premium polish for every screen (uses theme variables)
+   ============================================================ */
+
+/* inner-page header: same curved, glowing gradient as the home header */
+.topbar {
+  position: relative; overflow: hidden;
+  background: linear-gradient(115deg, var(--t-a) 0%, var(--t-b) 50%, var(--t-c) 85%, var(--t-d) 100%);
+  border-radius: 0 0 36px 90px / 0 0 36px 44px;
+  padding: calc(18px + var(--safe-top)) 16px 26px;
+  box-shadow: 0 14px 30px -18px rgba(var(--t-shadow), .7);
+}
+.topbar::before {
+  content: ""; position: absolute; right: -50px; top: -70px; width: 240px; height: 190px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+.topbar::after {
+  content: ""; position: absolute; left: -10%; right: -10%; bottom: -38px; height: 70px; border-radius: 50%;
+  background: rgba(255, 255, 255, .08); pointer-events: none;
+}
+.topbar > * { position: relative; z-index: 1; }
+.topbar h1 { font-size: 21px; letter-spacing: -.01em; }
+.topbar .icon-btn {
+  background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); backdrop-filter: blur(6px);
+}
+
+/* glass cards everywhere */
+.card, .item, .tabs, .panel, .role-card, .login-card {
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid var(--t-line);
+  box-shadow: 0 10px 26px -18px rgba(var(--t-shadow), .45);
+}
+.card { border-radius: 22px; }
+.item { border-radius: 20px; }
+.card h4 svg, .item .tile, .tile { color: var(--t-accent); }
+.tile { background: linear-gradient(145deg, var(--t-50), var(--t-100)); }
+.tile.solid, .q-ico.solid {
+  background: linear-gradient(145deg, var(--t-a), var(--t-b) 50%, var(--t-c));
+  color: #fff; box-shadow: 0 10px 18px -8px rgba(var(--t-glow), .65), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+/* buttons, chips, tabs */
+.btn.primary, .fab {
+  background: linear-gradient(120deg, var(--t-a) 0%, var(--t-b) 55%, var(--t-c) 100%);
+  box-shadow: 0 12px 22px -10px rgba(var(--t-glow), .7), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.btn { background: var(--t-50); color: var(--t-accent); }
+.btn.outline { background: #fff; border-color: var(--t-line-strong); color: var(--t-accent); }
+.chip.on, .tabs button.on {
+  background: linear-gradient(120deg, var(--t-a), var(--t-c)); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 16px -10px rgba(var(--t-glow), .8);
+}
+.tabs { border-radius: 18px; padding: 5px; }
+.tabs button { border-radius: 13px; }
+.input:focus { border-color: var(--t-accent); box-shadow: 0 0 0 4px rgba(var(--t-glow), .14); }
+.link, .d-link { color: var(--t-accent); }
+.check.on { background: var(--t-accent); border-color: var(--t-accent); }
+.pill.solid { background: linear-gradient(120deg, var(--t-a), var(--t-c)); }
+.round-ico { background: var(--t-50); color: var(--t-accent); }
+.empty svg { color: var(--t-200); }
+.status-dot { box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); }
+
+/* login: soft themed background under the card */
+.login-hero {
+  background: linear-gradient(115deg, var(--t-a) 0%, var(--t-b) 50%, var(--t-c) 85%, var(--t-d) 100%);
+  border-radius: 0 0 48px 120px / 0 0 48px 56px;
+}
+
+/* ---------- AI writer box (Compose) ---------- */
+.ai-box {
+  position: relative; border-radius: 20px; padding: 14px; margin-bottom: 14px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(var(--t-glow), .12), transparent 55%),
+    linear-gradient(135deg, var(--t-50), #fff 70%);
+  border: 1px solid var(--t-line);
+}
+.ai-head { display: flex; align-items: center; gap: 7px; font-family: var(--font-head); font-weight: 700; font-size: 15px; color: var(--t-accent); margin-bottom: 10px; }
+.ai-models { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ai-model {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  border: 1.5px solid var(--t-line-strong); background: #fff; border-radius: 14px; padding: 9px 11px;
+}
+.ai-model.on { border-color: transparent; background: linear-gradient(120deg, var(--t-a), var(--t-c)); color: #fff; box-shadow: 0 10px 18px -10px rgba(var(--t-glow), .8); }
+.ai-model:disabled { opacity: .55; cursor: not-allowed; }
+.ai-model-name { font-family: var(--font-head); font-weight: 700; font-size: 14px; }
+.ai-model-sub { font-size: 11.5px; opacity: .85; line-height: 1.25; }
+
+/* ---------- colour theme picker (Settings) ---------- */
+.theme-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+.theme-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.theme-dot {
+  position: relative; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; color: #fff;
+  box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .4);
+  transition: transform .15s;
+}
+.theme-swatch:active .theme-dot { transform: scale(.94); }
+.theme-swatch.on .theme-dot { outline: 3px solid #fff; box-shadow: 0 0 0 5px var(--t-accent), 0 12px 22px -10px rgba(0, 0, 0, .5); }
+.theme-swatch.on { color: var(--t-accent); }
+.theme-preview {
+  margin-top: 14px; border-radius: 18px; padding: 14px; color: #fff; display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(115deg, var(--t-a), var(--t-b) 50%, var(--t-c));
+  box-shadow: 0 14px 26px -16px rgba(var(--t-glow), .8);
+}
+.theme-preview .logo-badge { border-radius: 14px !important; }
+
+/* ---------- AI Writer (premium) ---------- */
+.ai-head { gap: 8px; margin-bottom: 4px; }
+.ai-orb {
+  width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--t-a), var(--t-c));
+  box-shadow: 0 6px 14px -6px rgba(var(--t-glow), .8);
+}
+.ai-badge {
+  margin-left: auto; font-family: var(--font-body); font-size: 10px; font-weight: 800; letter-spacing: .12em;
+  padding: 4px 9px; border-radius: 999px; color: #fff;
+  background: linear-gradient(120deg, #f7b733, #fc4a1a 45%, #c471f5 100%);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .4);
+}
+.ai-sub { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); }
+textarea.ai-writing {
+  border-color: transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(120deg, var(--t-a), var(--t-c), var(--t-a)) border-box;
+  border: 2px solid transparent;
+  background-size: 100% 100%, 200% 200%;
+  animation: ai-border 1.6s linear infinite;
+}
+@keyframes ai-border { to { background-position: 0 0, 200% 0; } }
+
+.ai-box .row > .btn { white-space: nowrap; flex: 1.2; padding-left: 12px; padding-right: 12px; }
+.ai-box .row > select { flex: 1; }
+
+.blanks-card { border: 1.5px dashed var(--t-200); background: linear-gradient(135deg, var(--t-50), #fff 70%); }

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff5a35" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Learning Umbrella" />
+    <title>The Learning Umbrella</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png" />
+    <!-- use-credentials: sends cookies with the manifest request (needed behind ngrok; harmless on the real domain) -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <script>
+      // If a phone shows the page as a "desktop site" (it renders ~980px wide and
+      // shrinks everything), zoom the app back up so it fills the phone at normal size.
+      (function () {
+        function fit() {
+          var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+          var device = Math.min(screen.width, screen.height) <= 600 ? screen.width : 0; // phone width in CSS px
+          var view = window.innerWidth;
+          var z = touch && device && view > device * 1.2 ? view / device : 1;
+          // zoom the <body> (not <html>): zooming the root breaks the scroll height in Chrome
+          document.body.style.zoom = z === 1 ? '' : String(z);
+          document.documentElement.classList.toggle('desktop-mode-fix', z !== 1);
+        }
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

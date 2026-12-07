@@ -1,0 +1,47 @@
+/* ---------- attachments (photos, videos, PDFs) ---------- */
+.attach-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.attach-title { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-head); font-weight: 600; font-size: 15px; }
+.attach-title svg { color: var(--t-accent); }
+.attach-count { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--t-50); padding: 3px 9px; border-radius: 999px; }
+.attach-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.attach-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px;
+  border: 1.5px dashed var(--t-200); border-radius: 16px; background: var(--t-50);
+  color: var(--t-accent); font-weight: 600; font-size: 13px; transition: transform .12s, background .15s;
+}
+.attach-btn:hover { background: var(--t-100); }
+.attach-btn:active { transform: scale(.97); }
+.attach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; margin-top: 12px; }
+.attach-tile {
+  position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #f4eeec;
+  border: 1px solid var(--t-line); box-shadow: 0 6px 14px -10px rgba(var(--t-shadow), .6);
+}
+.attach-tile img, .attach-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attach-video { position: relative; width: 100%; height: 100%; }
+.attach-play {
+  position: absolute; left: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(0, 0, 0, .55); color: #fff;
+}
+.attach-doc {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 6px; color: #d93025; background: linear-gradient(160deg, #fff, #fdecea); text-align: center;
+}
+.attach-doc span { font-size: 10.5px; color: var(--ink-2); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+.attach-x {
+  position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+  display: grid; place-items: center; background: rgba(0, 0, 0, .6); color: #fff;
+}
+.attach-tile.loading img { filter: brightness(.7); }
+.attach-progress { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .6); overflow: hidden; }
+.attach-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--t-a), var(--t-c)); transition: width .2s; }
+
+/* media inside the WhatsApp-style bubble */
+.bubble-media { display: grid; gap: 4px; margin: -4px -6px 6px; }
+.bubble-media img, .bubble-media video { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; display: block; background: #000; }
+.bubble-doc {
+  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px;
+  background: rgba(255, 255, 255, .7); color: #d93025; text-decoration: none;
+}
+.bubble-doc span { display: flex; flex-direction: column; min-width: 0; color: var(--ink); font-size: 13px; }
+.bubble-doc b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bubble-doc small { color: #667781; font-size: 11px; }

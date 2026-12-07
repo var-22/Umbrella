@@ -1,0 +1,79 @@
+# The Learning Umbrella on a SHARED server (other projects already running, an existing
+# Caddy already owns ports 80/443). Set up by:  sudo bash deploy/setup-shared.sh
+#
+#   umbrella → the app; reached through the EXISTING Caddy (no ports opened here)
+#   ollama   → OPTIONAL local AI backup (Gemma). Only started when AI_PROVIDERS includes "gemma"
+#              (needs ~5 GB RAM, so leave it off on a 4 GB KVM 1).
+#
+# The app image comes from GitHub (UMBRELLA_IMAGE, built by .github/workflows/docker.yml),
+# so nothing heavy is built on the server. Without UMBRELLA_IMAGE it is built here instead.
+
+name: umbrella
+
+services:
+  umbrella:
+    image: ${UMBRELLA_IMAGE:-learning-umbrella:latest}
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: learning-umbrella
+    restart: unless-stopped
+    # security: the app can't gain extra Linux privileges and has none it doesn't need
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 512
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATA_DIR: /app/data
+      OLLAMA_URL: http://ollama:11434
+      AI_KEEP_ALIVE: 2m        # if Gemma is used: unload it 2 minutes after the last message
+      AI_WARMUP_ON_START: "0"  # don't load Gemma when the app starts
+      AI_NUM_CTX: "1536"
+    volumes:
+      - umbrella-data:/app/data
+    networks:
+      - default
+      - proxy                  # the existing Caddy reaches the app here as "learning-umbrella:4000"
+    deploy:
+      resources:
+        limits:
+          memory: ${UMBRELLA_MEM_LIMIT:-512m}
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  ollama:
+    profiles: ["gemma"]        # only runs when COMPOSE_PROFILES=gemma (set by setup-shared.sh)
+    image: ollama/ollama:0.40.19
+    container_name: umbrella-ai
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 2m
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_LOADED_MODELS: 1
+    volumes:
+      - ollama-models:/root/.ollama
+    networks:
+      - default
+    oom_score_adj: 1000        # if the server runs out of memory, stop Gemma first, not other projects
+    deploy:
+      resources:
+        limits:
+          memory: 5632m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  default: {}
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?setup-shared.sh fills in PROXY_NETWORK}
+
+volumes:
+  umbrella-data:
+  ollama-models:

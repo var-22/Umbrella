@@ -1,0 +1,35 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from './auth.jsx';
+import { ToastProvider } from './components/ui.jsx';
+import InstallBanner from './components/InstallBanner.jsx';
+import App from './App.jsx';
+import './styles.css';
+import './dashboard.css';
+import './premium.css';
+import './media.css';
+import './roles.css';
+import './desktop.css';
+import './theme.css'; // last: theme colours override everything above
+import { applyTheme, getTheme } from './theme.js';
+
+applyTheme(getTheme());
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <ToastProvider>
+          <App />
+          <InstallBanner />
+        </ToastProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>
+);
+
+// Service worker makes the app installable (full-screen, own icon)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

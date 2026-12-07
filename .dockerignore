@@ -1,0 +1,10 @@
+**/node_modules
+client/dist
+server/data
+server/data-*
+server/.env
+.git
+*.log
+deploy/out
+deploy/.env
+deploy/*.tgz
