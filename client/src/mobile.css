@@ -1,0 +1,139 @@
+/* ============================================================
+   Phone redesign (below 1024px). Desktop is untouched.
+   Ideas: short headers, calm neutral background with white cards,
+   the most-used things first on Home, a docked bottom bar.
+   ============================================================ */
+
+.d-greet { display: none; }
+
+@media (max-width: 1023px) {
+  :root { --m-bg: color-mix(in srgb, var(--t-50, #fff1f5) 35%, #f6f5f7); }
+  body, .app { background: var(--m-bg); }
+  .app { box-shadow: none; }
+  .page { padding: 0 16px; }
+
+  /* ---------- calm cards ---------- */
+  .card, .item, .panel, .d-card, .d-stat, .d-action, .wn-panel, .d-wa, .role-card {
+    background: #fff;
+    border: 1px solid rgba(20, 10, 20, .06);
+    box-shadow: 0 1px 2px rgba(20, 10, 20, .04), 0 6px 16px -10px rgba(20, 10, 20, .12);
+  }
+  .card, .d-card, .wn-panel { border-radius: 18px; }
+  .item { border-radius: 16px; }
+
+  /* ---------- inner-page header: one compact bar ---------- */
+  .topbar {
+    border-radius: 0 0 22px 22px;
+    padding: calc(12px + var(--safe-top)) 16px 14px;
+    margin-bottom: 16px; gap: 10px; min-height: 0;
+    box-shadow: 0 8px 20px -14px rgba(var(--t-shadow), .6);
+  }
+  .topbar::after { display: none; }
+  .topbar::before { width: 180px; height: 140px; right: -40px; top: -60px; }
+  .topbar h1 { font-size: 21px; font-weight: 700; display: flex; flex-direction: column; gap: 1px; }
+  .topbar h1 .sub {
+    font-size: 12.5px; font-weight: 500; opacity: .85; letter-spacing: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;
+  }
+  .topbar .role-pill { display: none; }
+  .topbar .icon-btn { width: 38px; height: 38px; border-radius: 12px; }
+
+  /* ---------- Home header: greeting instead of the big logo block ---------- */
+  .d-hero {
+    border-radius: 0 0 24px 24px;
+    padding: calc(14px + var(--safe-top)) 16px 18px;
+    align-items: center;
+    box-shadow: 0 8px 20px -14px rgba(var(--t-shadow), .6);
+  }
+  .d-hero-wave { display: none; }
+  .d-hero .d-brand { display: none; }
+  .d-greet { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .d-greet .logo-badge { width: 40px !important; height: 40px !important; border-radius: 12px; flex-shrink: 0; }
+  .d-greet-text { min-width: 0; }
+  .d-greet-hi {
+    font-family: var(--font-head); font-weight: 700; font-size: 18px; line-height: 1.2; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .d-greet-date { font-size: 12.5px; color: rgba(255, 255, 255, .88); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-hero-actions { align-self: center; gap: 6px; }
+  .d-hero-actions .glass-btn, .d-avatar > span { width: 38px; height: 38px; }
+
+  /* ---------- Home order: numbers and actions first ---------- */
+  .d-page { display: flex; flex-direction: column; padding-top: 16px; }
+  .d-page > * { margin-top: 0; margin-bottom: 0; }
+  .d-welcome { display: none; }
+  .d-stats { order: 1; }
+  .d-section-head:has(+ .d-actions) { order: 2; }
+  .d-actions { order: 3; }
+  .d-page > .wn-panel, .d-page > .d-wa { order: 4; margin-top: 20px; }
+  .d-page > :not(.d-stats):not(.d-actions):not(.d-section-head):not(.wn-panel):not(.d-wa):not(.d-card):not(.d-push):not(.d-welcome) { order: 5; margin-top: 16px; }
+  .d-section-head:has(+ .d-card) { order: 6; }
+  .d-card { order: 7; }
+  .d-push { order: 8; margin-top: 16px; }
+
+  .d-section-head { margin: 22px 2px 10px; }
+  .d-section-head h3 { font-size: 16.5px; }
+  .d-link { font-size: 13.5px; }
+
+  /* stats: tighter 2-up tiles */
+  .d-stats { gap: 10px; }
+  .d-stat { padding: 12px; border-radius: 16px; gap: 10px; }
+  .d-stat .g-tile { width: 40px; height: 40px; border-radius: 12px; }
+  .d-stat .g-tile svg { width: 20px; height: 20px; }
+  .d-stat-num { font-size: 22px; }
+  .d-stat-label { font-size: 12.5px; color: #6b5a63; }
+  .d-stat .chev-circle { display: none; }
+
+  /* quick actions: big round icons with a short label, no card box */
+  .d-actions { gap: 6px; }
+  .d-action {
+    background: none; border: 0; box-shadow: none; padding: 4px 0 0;
+  }
+  .d-action .g-tile { width: 56px; height: 56px; border-radius: 18px; }
+  .d-action-title { font-size: 12.5px; margin-top: 8px; }
+  .d-action-sub, .d-action .chev-circle { display: none; }
+
+
+  /* group cards: slimmer action row */
+  .item:has(> .g-actions) { row-gap: 10px; padding-bottom: 10px; }
+  .item > .g-actions { padding-top: 10px; gap: 8px; border-top: 1px solid rgba(20, 10, 20, .06); }
+  .g-actions .btn.sm { min-width: 44px; height: 38px; padding: 0 12px; border-radius: 12px; }
+
+  /* ---------- tabs become scrollable chips ---------- */
+  .tabs {
+    background: none; border: 0; box-shadow: none; padding: 2px 16px 6px; margin-left: -16px; margin-right: -16px; gap: 8px; border-radius: 0;
+    scrollbar-width: none; margin-bottom: 14px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    flex: none; padding: 9px 16px; border-radius: 999px; font-size: 13.5px;
+    background: #fff; border: 1px solid rgba(20, 10, 20, .08); color: #5b4a53;
+  }
+  .tabs button.on, .tabs button.active {
+    background: var(--t-accent, var(--accent)); color: #fff; border-color: transparent;
+    box-shadow: 0 6px 14px -8px rgba(var(--t-glow), .8);
+  }
+
+  /* ---------- docked bottom bar ---------- */
+  .bottom-nav {
+    left: 0; right: 0; bottom: 0; width: 100%; max-width: none; transform: none;
+    border-radius: 0; border: 0; border-top: 1px solid rgba(20, 10, 20, .07);
+    background: rgba(255, 255, 255, .97); backdrop-filter: blur(12px);
+    box-shadow: 0 -4px 18px -12px rgba(20, 10, 20, .18);
+    padding: 6px 4px calc(6px + var(--safe-bottom)); gap: 0;
+  }
+  .bottom-nav a { padding: 4px 0 2px; gap: 2px; font-size: 11.5px; font-weight: 600; color: #7a6b73; border-radius: 0; background: none; }
+  .bottom-nav a.active { background: none; color: var(--t-accent, var(--accent)); }
+  .bottom-nav .nav-ico { width: 56px; height: 30px; border-radius: 15px; }
+  .bottom-nav a.active .nav-ico { background: color-mix(in srgb, var(--t-accent, #d6336c) 14%, #fff); }
+  body::after { display: none; }
+  .app { padding-bottom: calc(var(--nav-h) + 40px + var(--safe-bottom)); }
+  .fab { bottom: calc(var(--nav-h) + 16px + var(--safe-bottom)); }
+  .install-banner { bottom: calc(var(--nav-h) + 12px + var(--safe-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .d-greet-hi { font-size: 16.5px; }
+  .d-action .g-tile { width: 50px; height: 50px; }
+  .bottom-nav a { font-size: 10.5px; }
+}

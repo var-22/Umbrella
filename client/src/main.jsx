@@ -15,6 +15,7 @@ import './roles.css';
 import './desktop.css';
 import './theme.css'; // theme colours override everything above
 import './spacious.css'; // last: roomier spacing and clearer text on phones
+import './mobile.css'; // phone redesign, loaded last
 import { applyTheme, getTheme } from './theme.js';
 
 applyTheme(getTheme());

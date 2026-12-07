@@ -78,6 +78,13 @@ export default function Dashboard() {
           <h1>{admin ? 'Dashboard' : 'My dashboard'}</h1>
           <p>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </div>
+        <div className="d-greet">
+          <UmbrellaLogo size={40} />
+          <div className="d-greet-text">
+            <div className="d-greet-hi">Hi, {user.name.split(' ')[0]} <span aria-hidden="true">👋</span></div>
+            <div className="d-greet-date">{(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })()} · {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</div>
+          </div>
+        </div>
         <div className="d-brand">
           <UmbrellaLogo size={64} />
           <div className="d-brand-text">
