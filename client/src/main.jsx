@@ -13,7 +13,8 @@ import './premium.css';
 import './media.css';
 import './roles.css';
 import './desktop.css';
-import './theme.css'; // last: theme colours override everything above
+import './theme.css'; // theme colours override everything above
+import './spacious.css'; // last: roomier spacing and clearer text on phones
 import { applyTheme, getTheme } from './theme.js';
 
 applyTheme(getTheme());
