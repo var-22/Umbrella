@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Umbrella Guide</title>
+<meta name="theme-color" content="#ff5a35">
+<meta name="description" content="How to use The Learning Umbrella: features, every module and the WhatsApp sending limits.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product guide for school staff: warm, clear, no jargon
+   IDEA the app itself: its orange-to-pink banner, white cards, module list like the app's menu
+   PICTURE the features board first; inside the WhatsApp module a live split board, one lane per number filling to its daily cap
+   COLOUR white cards on a warm blush ground, brand orange #ff6a1f to pink #ff3d6e, umbrella purple #6b2fa0 as the accent
+   TYPE Poppins 800 for headings (the app's own), Inter for text
+   LAYOUT features grid, then one card per module (name and where on the left, what it does on the right), limitations last */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f1,#1a0f12);--card:light-dark(#ffffff,#26171c);--ink:light-dark(#2a1418,#fbeef0);--soft:light-dark(#6e5257,#c9aab0);--line:light-dark(#f3d9d4,#3d262c);--or:#ff6a1f;--pk:#ff3d6e;--pu:light-dark(#6b2fa0,#c79bf0);--gr:light-dark(#11865a,#5fd3a2);--tint:light-dark(#fff0ea,#33201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:10px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.lead{color:var(--soft);max-width:720px}
+.hero{background:linear-gradient(115deg,var(--or),var(--pk));color:#fff;padding-bottom:110px}
+.hero p{font-size:18px;max-width:660px;opacity:.95}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px;font:700 17px Poppins,sans-serif}
+.brand svg{width:46px;height:46px;background:#fff;border-radius:14px;padding:6px;flex:none}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.nav a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.18)}
+.nav a:hover,.nav a:focus-visible{background:rgba(255,255,255,.32);outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.6vw,30px)}
+.lift{margin-top:-90px;box-shadow:0 18px 40px -24px rgba(160,30,60,.45)}
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.feat{background:var(--tint);border-radius:16px;padding:16px}
+.feat i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;font:800 15px Poppins;font-style:normal;margin-bottom:8px}
+.feat b{display:block;font:700 15.5px/1.25 Poppins;margin-bottom:4px}
+.feat span{font-size:14px;color:var(--soft);line-height:1.45;display:block}
+.mods{display:grid;gap:18px}
+.mod{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(16px,3vw,36px)}
+.mhead .n{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;font:800 18px Poppins;margin-bottom:10px}
+.mhead h3{font-size:22px}
+.meta{font-size:14px;color:var(--soft);margin:8px 0 0}
+.meta b{color:var(--ink);font-weight:600}
+.pill{font:600 12px Inter;padding:3px 10px;border-radius:99px;background:#2a1418;color:#ffd36b;white-space:nowrap}
+.pill.t{background:var(--tint);color:var(--gr)}
+.path{font-weight:600;color:var(--pu)}
+ul.tick{list-style:none;padding:0;margin:0}
+ul.tick li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid var(--line)}
+ul.tick li:last-child{border:0}
+ul.tick li::before{content:"";position:absolute;left:4px;top:13px;width:14px;height:8px;border-left:3px solid var(--pk);border-bottom:3px solid var(--pk);transform:rotate(-45deg)}
+.tip{margin-top:12px;background:var(--tint);border-radius:14px;padding:10px 14px;font-size:15px}
+.tip b{color:var(--pu)}
+code{background:var(--tint);padding:2px 7px;border-radius:7px;font-size:14px;overflow-wrap:anywhere}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:16px 0}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:6px;gap:8px}
+.ctrl output{font:700 16px Poppins,sans-serif;color:var(--pu);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--pk);cursor:pointer}
+.result{font:800 clamp(20px,2.6vw,26px)/1.2 Poppins,sans-serif;margin-bottom:12px}
+.result b{color:var(--pk)}
+.lanes{display:grid;gap:10px}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:12px;align-items:center}
+.lname{font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;font:700 13px Poppins;flex:none}
+.track{height:34px;border-radius:12px;background:var(--tint);position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--or),var(--pk));border-radius:12px;transition:width .5s ease;display:flex;align-items:center;padding-left:12px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.lane.wait .fill{background:repeating-linear-gradient(135deg,var(--pu) 0 10px,color-mix(in srgb,var(--pu) 80%,#fff) 10px 20px)}
+.lane.wait .num{background:var(--pu)}
+.lcount{font:700 15px Poppins;text-align:right;white-space:nowrap}
+.lcount small{display:block;font:500 12px Inter;color:var(--soft)}
+.simfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--tint);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:800 22px Poppins;white-space:nowrap}
+.stat span{font-size:14px;color:var(--soft)}
+.days{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.step{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px;align-content:start}
+.step:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+.step .sn{font:800 22px Poppins;color:var(--pk)}
+.step b{font:700 15px Poppins}
+.step span{font-size:13px;color:var(--soft)}
+.step[aria-pressed=true]{border-color:var(--pk);background:var(--tint)}
+.step .more{display:none}
+.detail{background:var(--tint);border-radius:14px;padding:12px 16px;min-height:92px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 14px Poppins;color:var(--soft)}
+td:first-child{font-weight:600}
+.faqbar input{width:100%;font:16px Inter;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:14px}
+.faqbar input:focus{outline:3px solid var(--pu);border-color:transparent}
+.qa{padding:14px 0;border-bottom:1px solid var(--line)}
+.qa h3{font-size:17px}
+.qa p{color:var(--soft);margin:0}
+.empty{color:var(--soft);display:none}
+.limit{background:linear-gradient(115deg,#2a1418,#4a1b2c);color:#fbeef0}
+.limit .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.limit th{color:#ffb3c4}
+.limit td,.limit th{border-color:rgba(255,255,255,.14)}
+.limit .lead{color:#e8c9cf}
+.range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.rbox{border-radius:18px;padding:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.rbox .fig50{font:800 clamp(52px,8vw,84px)/1 Poppins;color:#ff7d9c}
+.rbox.min .fig50{color:#ffc06b}
+.rbox b{display:block;font:700 17px Poppins;margin:6px 0 4px}
+.rbox span{color:#e8c9cf;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+footer{text-align:center;color:var(--soft);font-size:14px}
+@media(max-width:1000px){.feats{grid-template-columns:repeat(3,minmax(0,1fr))}.journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.mod{grid-template-columns:1fr}.ctrls,.grid2,.range{grid-template-columns:1fr}.lane{grid-template-columns:minmax(0,1fr) 80px}.lname{grid-column:1/-1}}
+@media(max-width:600px){.journey{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:600}}
+@media(max-width:420px){.feats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+@media print{
+  @page{margin:13mm}
+  body{background:#fff;color:#2a1418;font-size:12.5px}
+  .nav,.ctrls,.faqbar,.hint,.detail{display:none!important}
+  .band{padding:14px 0}
+  .hero{padding:22px 24px 26px;border-radius:16px}
+  .lift{margin-top:14px;box-shadow:none}
+  .qa,.lane,tr,.step,.feat,.rbox,.mhead,ul.tick li,.tip{break-inside:avoid}
+  .card,.lift{break-inside:auto}
+  .mod{break-inside:auto;grid-template-columns:200px 1fr}
+  .feats{grid-template-columns:repeat(3,1fr)}
+  .journey{grid-template-columns:repeat(5,1fr)}
+  .step .more{display:block!important;font-size:11.5px;color:#2a1418}
+  .limit{border-radius:16px;padding:20px}
+  .range{grid-template-columns:1fr 1fr}
+  h2{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.back{display:inline-block;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.2);margin-bottom:18px;min-height:44px}
+.back:hover,.back:focus-visible{background:rgba(255,255,255,.34);outline:none}
+@media print{.back{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <a class="back" href="/">&larr; Back to the app</a>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30a26 22 0 0 1 52 0z" fill="#3b8ee8"/><path d="M19 30a13 22 0 0 1 26 0z" fill="#8b3fc8"/><path d="M28 30a4 22 0 0 1 8 0z" fill="#2ea85a"/><path d="M32 8v40a6 6 0 0 1-12 0" fill="none" stroke="#2ea85a" stroke-width="4" stroke-linecap="round"/></svg>
+      The Learning Umbrella
+    </div>
+    <h1>User guide for school staff</h1>
+    <p>Write a message once and send it to every parent on WhatsApp, with admin approval, live tracking and a delivery report for each parent.</p>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features">Features</a><a href="#modules">Modules</a><a href="#m-whatsapp">WhatsApp numbers</a><a href="#faq">Questions</a><a href="#limits">Limitations</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="features" style="padding-top:0">
+  <div class="wrap card lift">
+    <h2 style="margin:0">What the app does</h2>
+    <p class="lead" style="margin:6px 0 0">Twelve features, for admins and teachers. Each one is explained in the modules below.</p>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="band" id="modules" style="padding-top:0">
+  <div class="wrap">
+    <h2>Every module, step by step</h2>
+    <p class="lead">The modules follow the app's menu: Home, Groups, Messages, History and Settings. <span class="pill">Admin</span> marks admin-only parts, and <span class="pill t">Teacher</span> marks parts for teachers.</p>
+    <div class="mods" id="mods"></div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="faqbar"><input id="q" type="search" placeholder="Search questions, for example: password, numbers, photo" aria-label="Search questions"></div>
+    <div id="faqlist"></div>
+    <p class="empty" id="empty">No question matches. Try another word.</p>
+  </div>
+</section>
+
+<section class="band limit" id="limits">
+  <div class="wrap">
+    <h2>Limitations</h2>
+    <p class="lead">How many messages each WhatsApp number can send, and what to keep in mind.</p>
+    <div class="range">
+      <div class="rbox"><div class="fig50">50</div><b>First day: 50 messages per number</b><span>With three numbers, the school sends the first 150 messages on day one: 50 from each number.</span></div>
+      <div class="rbox min"><div class="fig50">40</div><b>After that: 40 messages a day per number</b><span>From the second day, each number sends 40 a day. With three numbers that is 120 messages every day.</span></div>
+    </div>
+    <p>Set each number's daily amount in <b>Settings → WhatsApp → tap the number → Messages per day</b>. Need more each day? Link another number: every number adds 50 on its first day and 40 a day after that.</p>
+    <div class="scroll" style="margin-top:18px">
+      <table class="stack">
+        <thead><tr><th>Limitation</th><th>What it means for you</th></tr></thead>
+        <tbody>
+          <tr><td>50, then 40 messages per number a day</td><td>Each number sends 50 messages on its first day and 40 a day after that. Three numbers: 150 on the first day, then 120 a day.</td></tr>
+          <tr><td>Sending is gradual</td><td>Messages go one at a time, 4 to 9 seconds apart: 50 messages take about 5 to 7 minutes, 40 take about 4 to 6. Attachments add upload time.</td></tr>
+          <tr><td>Uses WhatsApp linked devices</td><td>Numbers are ordinary WhatsApp accounts linked to the app, not the paid WhatsApp Business API. If many parents report messages as spam, WhatsApp can block a number.</td></tr>
+          <tr><td>Phones must stay online</td><td>A number stops sending if its phone loses internet; WhatsApp logs out linked devices after about 14 days offline. Relink it in Settings → WhatsApp.</td></tr>
+          <tr><td>One message per parent</td><td>Messages go to each parent privately, not to WhatsApp groups. Parents without WhatsApp, or with a wrong number, show as failed.</td></tr>
+          <tr><td>Attachment sizes</td><td>Photos and MP4 videos up to 16 MB, PDFs up to 50 MB, 10 files per message.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="band">The Learning Umbrella · Pre-school &amp; Day Care · user guide</footer>
+
+<script src="/guide.js" defer></script>
+
+</body>
+</html>

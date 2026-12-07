@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { q, parseJSON } from '../db.js';
+import { q, tx, parseJSON } from '../db.js';
 import { verifyPassword, newToken, hashPassword, normalizePhone } from '../auth.js';
 import { requireAuth, requireAdmin, wrap } from '../middleware.js';
 import { loginByIp, loginByAccount, loginSucceeded, passwordProblem } from '../security.js';
@@ -104,8 +104,18 @@ r.put('/users/:id', requireAuth, requireAdmin, wrap((req, res) => {
 }));
 
 r.delete('/users/:id', requireAuth, requireAdmin, (req, res) => {
-  if (Number(req.params.id) === req.user.id) return res.status(400).json({ error: "You can't delete yourself" });
-  q.run('DELETE FROM users WHERE id = ?', req.params.id);
+  const id = Number(req.params.id);
+  if (id === req.user.id) return res.status(400).json({ error: "You can't delete yourself" });
+  if (!q.get('SELECT id FROM users WHERE id = ?', id)) return res.status(404).json({ error: 'Not found' });
+  // Keep the school's history: their messages, groups and attachments move to the admin removing them
+  tx(() => {
+    const me = req.user.id;
+    q.run('UPDATE messages SET created_by = ? WHERE created_by = ?', me, id);
+    q.run('UPDATE messages SET reviewed_by = ? WHERE reviewed_by = ?', me, id);
+    q.run('UPDATE groups SET created_by = ? WHERE created_by = ?', me, id);
+    q.run('UPDATE uploads SET created_by = ? WHERE created_by = ?', me, id);
+    q.run('DELETE FROM users WHERE id = ?', id); // sign-ins, notifications, group links go with it
+  });
   res.json({ ok: true });
 });
 

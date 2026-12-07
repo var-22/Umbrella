@@ -23,7 +23,6 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    pids_limit: 512
     env_file: .env
     environment:
       NODE_ENV: production
@@ -42,6 +41,7 @@ services:
       resources:
         limits:
           memory: ${UMBRELLA_MEM_LIMIT:-512m}
+          pids: 512
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "5" }

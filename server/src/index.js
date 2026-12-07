@@ -208,7 +208,7 @@ if (fs.existsSync(dist)) {
     dotfiles: 'ignore',
     setHeaders: (res, file) => {
       // the service worker and page must always be fresh; hashed build files can be cached
-      if (/(sw\.js|index\.html|manifest\.webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
+      if (/(sw\.js|index\.html|guide\.html|guide\.js|manifest\.webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
       else if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     },
   }));

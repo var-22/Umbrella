@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Repeat, LogOut, UserCog, FileText, KeyRound, Check, Palette } from '../icons.jsx';
+import { ChevronRight, Repeat, LogOut, UserCog, FileText, KeyRound, Check, Palette, ListChecks } from '../icons.jsx';
 import { useAuth } from '../auth.jsx';
 import { api } from '../api.js';
 import { TopBar, Sheet, useToast, useData, WhatsAppIcon, UmbrellaLogo } from '../components/ui.jsx';
 import { THEMES, getTheme, applyTheme } from '../theme.js';
 import PushCard from '../components/PushCard.jsx';
 
-function Row({ to, onClick, icon: Icon, title, sub, right }) {
+function Row({ to, href, onClick, icon: Icon, title, sub, right }) {
   const inner = (
     <>
       <span className="tile" style={{ width: 44, height: 44 }}><Icon size={22} /></span>
@@ -16,6 +16,7 @@ function Row({ to, onClick, icon: Icon, title, sub, right }) {
       <ChevronRight className="chev" size={18} />
     </>
   );
+  if (href) return <a href={href} className="item">{inner}</a>; // a separate page (not part of the app's routes)
   return to ? <Link to={to} className="item">{inner}</Link> : <button className="item" onClick={onClick}>{inner}</button>;
 }
 
@@ -82,6 +83,7 @@ export default function Settings() {
             right={<span className={`pill ${wa?.summary.connected ? 'green' : 'red'}`}>{wa?.summary.connected ? 'Online' : 'Offline'}</span>} />
           <Row to="/settings/templates" icon={FileText} title="Message templates" sub={admin ? 'Create and manage templates' : 'Browse templates'} />
           {admin && <Row to="/settings/staff" icon={UserCog} title="Staff & roles" sub="Add teachers, assign classes, reset passwords" />}
+          <Row href="/guide.html" icon={ListChecks} title="User guide" sub="Features, every module and the sending limits. Works offline" />
           <Row onClick={() => setPwOpen(true)} icon={KeyRound} title="Change password" />
           <Row onClick={logout} icon={LogOut} title="Sign out" />
         </div>

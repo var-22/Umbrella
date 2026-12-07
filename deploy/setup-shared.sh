@@ -75,7 +75,8 @@ fi
 
 if [ -n "${UMBRELLA_IMAGE:-}" ]; then
   say "4/7 Downloading the app from GitHub ($UMBRELLA_IMAGE) and starting it"
-  $COMPOSE pull umbrella || die "Could not download $UMBRELLA_IMAGE. Run:  docker login ghcr.io  (see DEPLOY-GITHUB.md step 6), then run this again."
+  $COMPOSE config -q || die "The settings file (deploy/.env or docker-compose.shared.yml) has a mistake: see the message above."
+  $COMPOSE pull umbrella || die "Could not download $UMBRELLA_IMAGE. Check the name in deploy/.env (all lowercase). If the image is private, run:  docker login ghcr.io  then run this again."
   $COMPOSE up -d --no-build
 else
   say "4/7 Building and starting The Learning Umbrella on this server"

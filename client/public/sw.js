@@ -1,9 +1,11 @@
 // Service worker: makes the app installable, keeps the app shell available offline,
 // and shows phone notifications (pop-up + notification tray), even when the app is closed.
-const CACHE = 'umbrella-shell-v6';
+const CACHE = 'umbrella-shell-v7';
+const SHELL = ['/', '/guide.html', '/guide.js', '/manifest.webmanifest', '/app-icon-192.png', '/favicon.svg',
+  '/sounds/crystal.mp3', '/sounds/bubble.mp3', '/sounds/marimba.mp3', '/sounds/aurora.mp3'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/app-icon-192.png', '/sounds/crystal.mp3', '/sounds/bubble.mp3', '/sounds/marimba.mp3', '/sounds/aurora.mp3'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();
 });
 
@@ -14,18 +16,33 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+const save = (key, res) => {
+  if (res && res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {}); }
+  return res;
+};
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).pathname.startsWith('/api/')) return; // API always live
+  const url = new URL(req.url);
+  // only this site's own files; the API, uploads and other sites always go live
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return;
+
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('/', copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match('/'))
-    );
+    // pages: newest from the network, the saved copy when offline. The guide and the app are saved separately.
+    const key = url.pathname === '/guide.html' ? '/guide.html' : '/';
+    e.respondWith(fetch(req).then((res) => save(key, res)).catch(() => caches.match(key)));
+    return;
   }
+  if (url.pathname.startsWith('/assets/')) {
+    // built app files have a unique name per version: keep them, so the app opens offline
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => save(req, res))));
+    return;
+  }
+  // icons, sounds, guide script: show the saved copy at once and refresh it in the background
+  e.respondWith(caches.match(req).then((hit) => {
+    const live = fetch(req).then((res) => save(req, res)).catch(() => hit);
+    return hit || live;
+  }));
 });
 
 // ---------- phone notifications ----------
