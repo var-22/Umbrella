@@ -195,7 +195,7 @@ footer{text-align:center;color:var(--soft);font-size:14px}
           <tr><td>Uses WhatsApp linked devices</td><td>Numbers are ordinary WhatsApp accounts linked to the app, not the paid WhatsApp Business API. If many parents report messages as spam, WhatsApp can block a number.</td></tr>
           <tr><td>Phones must stay online</td><td>A number stops sending if its phone loses internet; WhatsApp logs out linked devices after about 14 days offline. Relink it in Settings → WhatsApp.</td></tr>
           <tr><td>One message per parent</td><td>Messages go to each parent privately, not to WhatsApp groups. Parents without WhatsApp, or with a wrong number, show as failed.</td></tr>
-          <tr><td>Attachment sizes</td><td>Photos and MP4 videos up to 16 MB, PDFs up to 50 MB, 10 files per message.</td></tr>
+          <tr><td>Attachment sizes</td><td>Photos up to 16 MB, videos and PDFs up to 50 MB (a video over 16 MB arrives as a file to download), 20 files per message.</td></tr>
         </tbody>
       </table>
     </div>
@@ -217,7 +217,7 @@ const FEATS = [
   ['Live sending', 'See who is being messaged right now, by which number, and how many are left today.'],
   ['Delivery report', 'Sent, delivered, read or failed for every parent. Retry failed ones; download as CSV.'],
   ['AI Writer', 'Describe the message and get a draft in one of 10 Indian and world languages.'],
-  ['Photos, videos, PDFs', 'Attach up to 10 files, sent together with the message.'],
+  ['Photos, videos, PDFs', 'Attach up to 20 files, sent together with the message.'],
   ['Scheduling', 'Pick a date and time; the message goes out on its own.'],
   ['Templates', 'Ready messages for fees, attendance, holidays, exams, meetings and homework.'],
   ['Phone app and alerts', 'Install it on the phone; notifications with Approve and Send buttons.'],
@@ -363,7 +363,7 @@ const FAQ = [
   ['A WhatsApp number shows "Not linked". What do I do?', 'Open Settings → WhatsApp, tap the number and link it again with the code or QR. Check the phone has internet. Until then, the other numbers keep sending.'],
   ['I forgot my password.', 'Ask an admin to set a new one in Settings → Staff & roles. You\'ll be signed out on other devices; then sign in with the new password.'],
   ['It says "Too many sign-in attempts".', 'After 10 wrong passwords in 15 minutes, sign-in pauses for 15 minutes to protect the account. Wait, then try again carefully.'],
-  ['Can I send a photo or PDF with the message?', 'Yes. Attach up to 10 files when composing: photos and MP4 videos up to 16 MB, PDFs up to 50 MB.'],
+  ['Can I send a photo or PDF with the message?', 'Yes. Attach up to 20 files when composing: photos up to 16 MB, videos and PDFs up to 50 MB. A video over 16 MB arrives as a video file the parent taps to download.'],
   ['Can I add a whole class at once?', 'Yes. In the group, upload a CSV with student name, parent name and WhatsApp number. From Excel use File → Save As → CSV.'],
   ['How do I get notifications on my phone?', 'Open the app on your phone, tap Install the app, then turn on notifications in Settings. Tap "Send a test" to check.'],
   ['A parent shows "Failed".', 'Usually the number is wrong or not on WhatsApp. Correct it in the group, then open the message in History and tap Retry.'],

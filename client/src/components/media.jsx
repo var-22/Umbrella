@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Image as PhImage, VideoCamera, FilePdf, X, Paperclip } from '@phosphor-icons/react';
 import { api } from '../api.js';
 
-const LIMIT = 10;
+const LIMIT = 20;
 const ACCEPT = {
   image: 'image/jpeg,image/png,image/webp',
   video: 'video/mp4,video/3gpp,video/quicktime',
@@ -74,7 +74,7 @@ export function AttachPicker({ value = [], onChange, onError }) {
           ))}
         </div>
       )}
-      <p className="hint" style={{ marginBottom: 0 }}>Photos and videos up to 16 MB, PDFs up to 50 MB. The message text is sent as the caption.</p>
+      <p className="hint" style={{ marginBottom: 0 }}>Photos up to 16 MB, videos and PDFs up to 50 MB. A video over 16 MB reaches parents as a video file they tap to download. The message text is sent as the caption.</p>
     </div>
   );
 }

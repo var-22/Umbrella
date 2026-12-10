@@ -244,6 +244,8 @@ export async function remove(id) {
 }
 
 const CAPTION_MAX = 1000; // WhatsApp captions are limited; longer text is sent as its own message
+// WhatsApp plays videos up to 16 MB in the chat; a bigger one goes as a file the parent taps to download
+const VIDEO_INLINE_MAX = 16 * 1024 * 1024;
 
 async function parentJid(sock, phone) {
   const jid = `${phone}@s.whatsapp.net`;
@@ -276,10 +278,11 @@ export async function sendToParent(id, phone, text, attachments = []) {
     if (!file || !fs.existsSync(file)) continue;
     const caption = i === 0 && captionFits ? body : undefined;
     const media = { url: file };
+    const bigVideo = a.kind === 'video' && fs.statSync(file).size > VIDEO_INLINE_MAX;
     const content =
       a.kind === 'image' ? { image: media, caption, mimetype: a.mime }
-      : a.kind === 'video' ? { video: media, caption, mimetype: a.mime }
-      : { document: media, mimetype: a.mime, fileName: a.name, caption };
+      : a.kind === 'video' && !bigVideo ? { video: media, caption, mimetype: a.mime }
+      : { document: media, mimetype: a.mime, fileName: a.name || `video.${a.mime === 'video/quicktime' ? 'mov' : a.mime === 'video/3gpp' ? '3gp' : 'mp4'}`, caption };
     const res = await sock.sendMessage(to, content);
     trackId ||= res?.key?.id || null;
     if (i < attachments.length - 1) await new Promise((r) => setTimeout(r, 1200)); // small gap between files

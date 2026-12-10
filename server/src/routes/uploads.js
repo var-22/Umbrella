@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { q, UPLOAD_DIR } from '../db.js';
 
-// WhatsApp limits: photos/videos up to 16 MB, documents up to 100 MB (we cap PDFs at 50 MB)
+// WhatsApp limits: photos/videos up to 16 MB, documents up to 100 MB (we cap PDFs and videos at 50 MB;
+// a video over 16 MB is sent to parents as a video file instead of a playable video)
 const TYPES = {
   'image/jpeg': ['image', 'jpg', 16], 'image/png': ['image', 'png', 16], 'image/webp': ['image', 'webp', 16],
-  'video/mp4': ['video', 'mp4', 16], 'video/3gpp': ['video', '3gp', 16], 'video/quicktime': ['video', 'mov', 16],
+  'video/mp4': ['video', 'mp4', 50], 'video/3gpp': ['video', '3gp', 50], 'video/quicktime': ['video', 'mov', 50],
   'application/pdf': ['document', 'pdf', 50],
 };
 
@@ -71,9 +72,10 @@ export function serveMedia(req, res) {
 }
 
 // Look up attachments by id (validated list for a message)
+export const MAX_ATTACHMENTS = 20; // files per message
 export function resolveAttachments(list) {
   const out = [];
-  for (const a of Array.isArray(list) ? list.slice(0, 10) : []) {
+  for (const a of Array.isArray(list) ? list.slice(0, MAX_ATTACHMENTS) : []) {
     const id = typeof a === 'string' ? a : a?.id;
     const u = id && q.get('SELECT id, name, mime, kind, size FROM uploads WHERE id = ?', id);
     if (u) out.push({ ...u, url: `/media/${u.id}` });
