@@ -3,7 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { Pause, Play, RefreshCw, Download, X, Send } from '../icons.jsx';
 import { api, fmtWhen } from '../api.js';
-import { TopBar, Spinner, StatusPill, useToast, WhatsAppIcon } from '../components/ui.jsx';
+import { TopBar, Spinner, StatusPill, useToast, useData, Sheet, WhatsAppIcon } from '../components/ui.jsx';
+import NumberPicker, { roomFor } from '../components/NumberPicker.jsx';
 import { BubbleMedia } from '../components/media.jsx';
 import { Progress } from './History.jsx';
 
@@ -15,10 +16,18 @@ export default function HistoryDetail() {
   const toast = useToast();
   const [sending, setSending] = useState(false);
   const [needWa, setNeedWa] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
+  const [fromNumbers, setFromNumbers] = useState([]);
+  const { data: wa } = useData('/whatsapp');
+  // more than one school number: ask which one(s) to send from first
+  const askOrSend = () => {
+    if ((wa?.numbers?.length || 0) > 1) { setFromNumbers(m?.from_numbers || []); setPickOpen(true); } else sendNow();
+  };
   const sendNow = async () => {
     setSending(true);
     try {
-      const r = await api.post(`/messages/${id}/send`);
+      const r = await api.post(`/messages/${id}/send`, { from_numbers: fromNumbers });
+      setPickOpen(false);
       toast(`Sending to ${r.recipients} parents`);
       setNeedWa(false);
       setTick((x) => x + 1);
@@ -63,7 +72,7 @@ export default function HistoryDetail() {
           <div className="card ready-card">
             <h4>✅ Approved{m.reviewer ? ` by ${m.reviewer}` : ''}, ready to send</h4>
             <p className="hint" style={{ margin: '0 0 12px' }}>It goes to each parent from the school’s WhatsApp numbers{m.scheduled_at ? `, at ${fmtWhen(m.scheduled_at)}` : ''}.</p>
-            <button className="btn primary block" disabled={sending} onClick={sendNow}>
+            <button className="btn primary block" disabled={sending} onClick={askOrSend}>
               {sending ? <Spinner /> : <><Send size={18} /> {m.scheduled_at ? 'Schedule' : 'Send now'}</>}
             </button>
             {needWa && <div className="hint" style={{ marginTop: 10 }}>Ask the admin to link a school WhatsApp number.</div>}
@@ -122,6 +131,14 @@ export default function HistoryDetail() {
           ))}
         </div>
       </div>
+      <Sheet open={pickOpen} onClose={() => setPickOpen(false)} title="Send message now?">
+        <p style={{ color: 'var(--ink-2)', marginTop: 0 }}><b>{m.title}</b> goes to each parent as a WhatsApp message{m.scheduled_at ? ` at ${fmtWhen(m.scheduled_at)}` : ''}.</p>
+        <NumberPicker numbers={wa?.numbers} value={fromNumbers} onChange={setFromNumbers} />
+        {fromNumbers.length > 0 && !roomFor(wa?.numbers, fromNumbers).connected && <div className="error">None of the chosen numbers is connected. Pick another number.</div>}
+        <button className="btn primary block" disabled={sending || (fromNumbers.length > 0 && !m.scheduled_at && !roomFor(wa?.numbers, fromNumbers).connected)} onClick={sendNow}>
+          {sending ? <Spinner /> : <><Send size={18} /> {m.scheduled_at ? 'Schedule' : 'Send now'}</>}
+        </button>
+      </Sheet>
     </>
   );
 }

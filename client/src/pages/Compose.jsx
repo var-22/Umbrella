@@ -5,6 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { api } from '../api.js';
 import { TopBar, Sheet, Spinner, useToast, useData, TEMPLATE_ICONS, Empty, WhatsAppIcon } from '../components/ui.jsx';
 import { AttachPicker, BubbleMedia } from '../components/media.jsx';
+import NumberPicker, { roomFor } from '../components/NumberPicker.jsx';
 
 const TONES = ['Friendly', 'Formal', 'Urgent', 'Celebratory'];
 const LANGS = ['English', 'Hindi', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Urdu'];
@@ -32,6 +33,7 @@ export default function Compose() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fromNumbers, setFromNumbers] = useState([]); // [] = any connected number
 
   const { data: groups } = useData('/groups?archived=0');
   const { data: templates } = useData('/messages/templates');
@@ -45,6 +47,7 @@ export default function Compose() {
     api.get(`/messages/${id}`).then((d) => {
       setExisting(d);
       setM({ title: d.title, body: d.body, group_ids: d.group_ids, excluded: d.excluded, note: d.note || '', attachments: d.attachments || [] });
+      setFromNumbers(d.from_numbers || []);
       if (d.scheduled_at) { setSchedule(true); setWhen(localInput(new Date(d.scheduled_at.replace(' ', 'T') + 'Z'))); }
     }).catch((e) => setError(e.message));
   }, [id]);
@@ -105,6 +108,7 @@ export default function Compose() {
     title: m.title, body: m.body, group_ids: m.group_ids, excluded: m.excluded, note: m.note,
     attachments: m.attachments.map((a) => a.id),
     scheduled_at: schedule ? new Date(when).toISOString() : null,
+    from_numbers: fromNumbers,
   });
 
   const blanks = findBlanks(m.body);
@@ -121,7 +125,7 @@ export default function Compose() {
       let msgId = existing?.id;
       if (msgId) {
         await api.put(`/messages/${msgId}`, payload());
-        if (action !== 'draft') await api.post(`/messages/${msgId}/submit`, { note: m.note });
+        if (action !== 'draft') await api.post(`/messages/${msgId}/submit`, { note: m.note, from_numbers: fromNumbers });
       } else {
         const r = await api.post('/messages', { ...payload(), action });
         msgId = r.id;
@@ -293,12 +297,16 @@ export default function Compose() {
         {wa && !wa.summary.connected && (
           <div className="error">No school WhatsApp number is connected. Link one in Settings → WhatsApp numbers before sending.</div>
         )}
-        {wa && wa.summary.connected > 0 && !schedule && (
-          rec.count > wa.summary.leftToday
-            ? <div className="warn-box">Today the numbers can send to <b>{wa.summary.leftToday}</b> more parents. The other <b>{rec.count - wa.summary.leftToday}</b> get it tomorrow.</div>
-            : <p className="hint">Goes out from {wa.summary.connected} WhatsApp number{wa.summary.connected > 1 ? 's' : ''}, up to 50 parents each.</p>
-        )}
-        <button className="btn primary block" disabled={busy} onClick={() => run('send')}>{busy ? <Spinner /> : schedule ? 'Schedule' : `Send to ${rec.count} parents`}</button>
+        {admin && wa && wa.summary.connected > 0 && <NumberPicker numbers={wa.numbers} value={fromNumbers} onChange={setFromNumbers} />}
+        {admin && wa && wa.summary.connected > 0 && (() => {
+          const room = fromNumbers.length ? roomFor(wa.numbers, fromNumbers) : { connected: wa.summary.connected, left: wa.summary.leftToday };
+          if (!room.connected) return <div className="error">None of the chosen numbers is connected. Pick another number{schedule ? ' (or connect it before the scheduled time)' : ''}.</div>;
+          if (schedule) return null;
+          return rec.count > room.left
+            ? <div className="warn-box">Today {fromNumbers.length ? 'the chosen number' + (fromNumbers.length > 1 ? 's' : '') : 'the numbers'} can send to <b>{room.left}</b> more parents. The other <b>{rec.count - room.left}</b> get it tomorrow.</div>
+            : <p className="hint">Goes out from {room.connected} WhatsApp number{room.connected > 1 ? 's' : ''}{fromNumbers.length ? ' you chose' : ''}.</p>;
+        })()}
+        <button className="btn primary block" disabled={busy || (admin && !schedule && wa && fromNumbers.length > 0 && !roomFor(wa.numbers, fromNumbers).connected)} onClick={() => run('send')}>{busy ? <Spinner /> : schedule ? 'Schedule' : `Send to ${rec.count} parents`}</button>
       </Sheet>
     </>
   );

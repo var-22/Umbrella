@@ -4,7 +4,7 @@ import { isAdmin, canAccessGroup, wrap } from '../middleware.js';
 import { enqueueMessage, resolveRecipients, fillPlaceholders } from '../queue.js';
 import { resolveAttachments } from './uploads.js';
 import { draftMessage, aiProviders, aiStatus, streamDraft, warmUp } from '../ai.js';
-import { anyConnected } from '../whatsapp.js';
+import { anyConnected, isConnected } from '../whatsapp.js';
 
 const r = Router();
 
@@ -32,6 +32,7 @@ function shape(m) {
     ...m,
     group_ids: groupIds,
     excluded: parseJSON(m.excluded, []),
+    from_numbers: parseJSON(m.from_numbers, []),
     attachments: parseJSON(m.attachments, []),
     groups,
     author: author?.name || '',
@@ -157,6 +158,20 @@ r.get('/:id', (req, res) => {
   res.json({ ...shape(m), recipients });
 });
 
+// "Send from": only school numbers that exist; [] means any connected number
+function pickNumbers(raw) {
+  if (!Array.isArray(raw)) return [];
+  const ids = [...new Set(raw.map(Number).filter(Number.isInteger))];
+  return ids.filter((id) => q.get('SELECT 1 FROM wa_numbers WHERE id = ?', id));
+}
+// for sending now: is at least one of the chosen numbers connected?
+function chosenProblem(ids) {
+  if (!ids.length || ids.some(isConnected)) return null;
+  const names = ids.map((id) => q.get('SELECT label FROM wa_numbers WHERE id = ?', id)?.label).filter(Boolean).join(', ');
+  return `${names || 'The chosen number'} ${ids.length > 1 ? 'are' : 'is'} not connected. Pick another number or "Any connected number".`;
+}
+const saveNumbers = (id, raw) => { if (raw !== undefined) q.run('UPDATE messages SET from_numbers = ? WHERE id = ?', JSON.stringify(pickNumbers(raw)), id); };
+
 r.post('/', wrap((req, res) => {
   const { title, body = '', group_ids = [], excluded = [], scheduled_at, note, action = 'draft' } = req.body || {};
   const attachments = resolveAttachments(req.body?.attachments);
@@ -171,8 +186,14 @@ r.post('/', wrap((req, res) => {
     String(title || '').trim() || body.trim().slice(0, 40) || (attachments[0] ? attachments[0].name : 'Attachment'), body.trim(), req.user.id, req.user.role, status,
     JSON.stringify(group_ids.map(Number)), JSON.stringify(excluded.map(Number)), note || null, toSqlTime(scheduled_at), JSON.stringify(attachments)
   ).lastInsertRowid);
+  saveNumbers(id, req.body?.from_numbers);
 
   if (action === 'send') {
+    const problem = !scheduled_at && chosenProblem(pickNumbers(req.body?.from_numbers));
+    if (problem) {
+      q.run(`UPDATE messages SET status = 'draft' WHERE id = ?`, id);
+      return res.status(409).json({ error: `${problem} Your message was saved as a draft.`, id });
+    }
     if (!anyConnected()) {
       q.run(`UPDATE messages SET status = 'draft' WHERE id = ?`, id);
       return res.status(409).json({ error: 'No school WhatsApp number is connected. Link one in Settings → WhatsApp numbers. Your message was saved as a draft.', id, needWhatsApp: true });
@@ -195,6 +216,7 @@ r.put('/:id', wrap((req, res) => {
   const { title, body, group_ids, excluded, scheduled_at, note } = req.body || {};
   if (group_ids && !checkGroups(req, group_ids)) return res.status(403).json({ error: 'You cannot use one of these groups' });
   if (req.body?.attachments !== undefined) q.run('UPDATE messages SET attachments = ? WHERE id = ?', JSON.stringify(resolveAttachments(req.body.attachments)), m.id);
+  saveNumbers(m.id, req.body?.from_numbers);
   q.run(
     `UPDATE messages SET title = ?, body = ?, group_ids = ?, excluded = ?, scheduled_at = ?, note = ?,
        status = CASE WHEN status = 'rejected' THEN 'draft' ELSE status END, updated_at = datetime('now') WHERE id = ?`,
@@ -214,6 +236,9 @@ r.post('/:id/submit', (req, res) => {
   if (!parseJSON(m.group_ids, []).length) return res.status(400).json({ error: 'Select at least one group first' });
   if (isAdmin(req)) {
     if (!anyConnected()) return res.status(409).json({ error: 'No school WhatsApp number is connected. Link one in Settings → WhatsApp numbers, then send again.', needWhatsApp: true });
+    saveNumbers(m.id, req.body?.from_numbers);
+    const problem = !m.scheduled_at && chosenProblem(pickNumbers(parseJSON(q.get('SELECT from_numbers FROM messages WHERE id = ?', m.id).from_numbers, [])));
+    if (problem) return res.status(409).json({ error: problem });
     q.run(`UPDATE messages SET status = 'approved', reviewed_by = ? WHERE id = ?`, req.user.id, m.id);
     enqueueMessage(m.id);
   } else {
@@ -254,6 +279,10 @@ r.post('/:id/send', (req, res) => {
   if (m.created_by !== req.user.id) return res.status(403).json({ error: 'Only the teacher who wrote this message can send it' });
   if (m.status !== 'approved') return res.status(409).json({ error: m.status === 'pending' ? 'This message is still waiting for admin approval' : 'This message has already been sent' });
   if (!anyConnected()) return res.status(409).json({ error: 'No school WhatsApp number is connected yet. Ask the admin to link one, then tap Send again.', needWhatsApp: true });
+  const chosen = req.body?.from_numbers !== undefined ? pickNumbers(req.body.from_numbers) : pickNumbers(parseJSON(m.from_numbers, []));
+  const problem = !m.scheduled_at && chosenProblem(chosen);
+  if (problem) return res.status(409).json({ error: problem });
+  q.run('UPDATE messages SET from_numbers = ? WHERE id = ?', JSON.stringify(chosen), m.id);
   const n = enqueueMessage(m.id);
   if (!n) return res.status(400).json({ error: 'The selected groups have no parents to send to' });
   res.json({ ok: true, recipients: n });

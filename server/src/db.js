@@ -121,6 +121,10 @@ CREATE TABLE IF NOT EXISTS uploads (
 if (!db.prepare('PRAGMA table_info(messages)').all().some((col) => col.name === 'attachments')) {
   db.exec("ALTER TABLE messages ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'");
 }
+// which school numbers a message may go out from: [] = any connected number (automatic)
+if (!db.prepare('PRAGMA table_info(messages)').all().some((col) => col.name === 'from_numbers')) {
+  db.exec("ALTER TABLE messages ADD COLUMN from_numbers TEXT NOT NULL DEFAULT '[]'");
+}
 // ---- school WhatsApp numbers (the admin links as many as needed) ----
 // Sending fills them in blocks: the first `daily_limit` parents go from number 1, the next from number 2, …
 // Each number sends at most `daily_limit` messages a day; anyone left over waits for the next day.

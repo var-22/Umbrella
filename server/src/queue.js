@@ -130,24 +130,41 @@ function plan() {
     .filter((n) => isConnected(n.id))
     .map((n) => ({ id: n.id, room: n.daily_limit - sentToday(n.id) - assignedWaiting(n.id) }))
     .filter((n) => n.room > 0);
-  const total = free.reduce((a, n) => a + n.room, 0);
-  if (!total) return;
+  if (!free.length) return;
 
   const off = `${tzOffsetMin()} minutes`;
   const morning = schoolHour() >= SEND_FROM_HOUR ? 1 : 0;
   const rows = q.all(
-    `SELECT r.id FROM message_recipients r JOIN messages m ON m.id = r.message_id
+    `SELECT r.id, m.from_numbers FROM message_recipients r JOIN messages m ON m.id = r.message_id
      WHERE m.status = 'sending' AND r.status = 'queued' AND r.wa_number IS NULL
        AND (? OR date(m.updated_at, ?) = date('now', ?))
-     ORDER BY m.id, r.id LIMIT ?`,
-    morning, off, off, total
+     ORDER BY m.id, r.id LIMIT 5000`,
+    morning, off, off
   );
-  let i = 0;
-  for (const n of free) {
-    const block = rows.slice(i, i + n.room).map((r) => r.id);
-    i += n.room;
-    if (!block.length) break;
-    q.run(`UPDATE message_recipients SET wa_number = ? WHERE id IN (${block.map(() => '?').join(',')})`, n.id, ...block);
+  // a message may be limited to certain numbers ("Send from"); [] or only removed numbers = any number
+  const allowedCache = new Map();
+  const allowed = (raw) => {
+    if (!allowedCache.has(raw)) {
+      const ids = parseJSON(raw, []).filter((id) => byId.has(id));
+      allowedCache.set(raw, ids.length ? new Set(ids) : null);
+    }
+    return allowedCache.get(raw);
+  };
+  const give = new Map();
+  for (const r of rows) {
+    const only = allowed(r.from_numbers);
+    const n = free.find((x) => x.room > 0 && (!only || only.has(x.id)));   // first number with room: blocks fill in order
+    if (!n) continue;
+    n.room -= 1;
+    if (!give.has(n.id)) give.set(n.id, []);
+    give.get(n.id).push(r.id);
+    if (!free.some((x) => x.room > 0)) break;
+  }
+  for (const [nid, ids] of give) {
+    for (let i = 0; i < ids.length; i += 500) {
+      const block = ids.slice(i, i + 500);
+      q.run(`UPDATE message_recipients SET wa_number = ? WHERE id IN (${block.map(() => '?').join(',')})`, nid, ...block);
+    }
   }
 }
 
@@ -182,10 +199,21 @@ function explainWaiting() {
     return;
   }
   for (const m of waiting) {
+    // limited to certain numbers ("Send from") and none of them is connected
+    const only = parseJSON(q.get('SELECT from_numbers FROM messages WHERE id = ?', m.id)?.from_numbers, [])
+      .filter((id) => q.get('SELECT 1 FROM wa_numbers WHERE id = ?', id));
+    if (only.length && !only.some(isConnected)) {
+      const key = `down:${m.id}:${day}`;
+      if (alerted.has(key)) continue;
+      alerted.add(key);
+      const names = only.map((id) => q.get('SELECT label FROM wa_numbers WHERE id = ?', id).label).join(', ');
+      notify(m.created_by, `"${m.title}" is waiting: it was set to send from ${names}, which is not connected. It sends as soon as that number is back.`, `/history/${m.id}`);
+      continue;
+    }
     const key = `full:${m.id}:${day}`;
     if (alerted.has(key)) continue;
     alerted.add(key);
-    notify(m.created_by, `"${m.title}": the WhatsApp numbers have no room left for today. ${m.c} parent${m.c > 1 ? 's' : ''} will get it tomorrow morning.`, `/history/${m.id}`);
+    notify(m.created_by, `"${m.title}": the ${only.length ? 'chosen ' : ''}WhatsApp number${only.length === 1 ? ' has' : 's have'} no room left for today. ${m.c} parent${m.c > 1 ? 's' : ''} will get it tomorrow morning.`, `/history/${m.id}`);
   }
 }
 
