@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { UserPlus, Upload, ListChecks, Trash, Archive, Users, Pencil } from '../icons.jsx';
 import { useAuth } from '../auth.jsx';
-import { api, parseCSV } from '../api.js';
+import { api } from '../api.js';
+import { readSheetFile } from '../sheet.js';
 import { TopBar, Sheet, Spinner, useToast, useData, Empty } from '../components/ui.jsx';
 
 // Pre-school groups are simple: a group name and the students in it
@@ -73,11 +74,14 @@ export default function GroupEdit() {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    if (!/\.(csv|txt|tsv)$/i.test(f.name)) {
-      toast('Please save the Excel sheet as CSV (File → Save As → CSV) and upload that');
+    let rows;
+    try {
+      rows = mapCsv(await readSheetFile(f)).filter((r) => r.name || r.parent_phone);
+    } catch (err) {
+      toast(err.message);
       return;
     }
-    const rows = mapCsv(parseCSV(await f.text())).filter((r) => r.name || r.parent_phone);
+    if (!rows.length) { toast(`No students found in ${f.name}. Columns needed: Student name, Parent name, WhatsApp number`); return; }
     set('members', [...g.members, ...rows]);
     toast(`Imported ${rows.length} students from ${f.name}`);
   };
@@ -183,8 +187,8 @@ export default function GroupEdit() {
           <div className="btn-row" style={{ marginBottom: 12 }}>
             <button className="btn sm primary" onClick={openAdd}><UserPlus size={16} /> Add student</button>
             <button className="btn sm" onClick={() => setPickOpen(true)}><ListChecks size={16} /> From list</button>
-            <button className="btn sm" onClick={() => fileRef.current.click()}><Upload size={16} /> CSV</button>
-            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={onFile} />
+            <button className="btn sm" onClick={() => fileRef.current.click()}><Upload size={16} /> CSV / Excel</button>
+            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx" hidden onChange={onFile} />
           </div>
           {!g.members.length && <Empty icon={Users}>No students yet. Tap <b>Add student</b> to add a child and their parent's WhatsApp number.</Empty>}
           {g.members.map((m, i) => (
@@ -198,7 +202,7 @@ export default function GroupEdit() {
               <button className="btn sm danger" onClick={() => removeMember(i)} aria-label={`Remove ${m.name}`}><Trash size={15} /></button>
             </div>
           ))}
-          <p className="hint" style={{ marginBottom: 0 }}>CSV import columns: Student name, Parent name, WhatsApp number.</p>
+          <p className="hint" style={{ marginBottom: 0 }}>Upload a CSV or Excel (.xlsx) file with columns: Student name, Parent name, WhatsApp number.</p>
         </div>
 
         <div className="btn-row save-row">

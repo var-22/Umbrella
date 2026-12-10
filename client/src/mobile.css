@@ -51,17 +51,30 @@
   .d-greet .logo-badge { width: 40px !important; height: 40px !important; border-radius: 12px; flex-shrink: 0; }
   .d-greet-text { min-width: 0; }
   .d-greet-hi {
-    font-family: var(--font-head); font-weight: 700; font-size: 18px; line-height: 1.2; color: #fff;
+    font-family: var(--font-head); font-weight: 700; font-size: 16px; line-height: 1.2; color: #fff;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .d-greet-date { font-size: 12.5px; color: rgba(255, 255, 255, .88); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .d-hero-actions { align-self: center; gap: 6px; }
-  .d-hero-actions .glass-btn, .d-avatar > span { width: 38px; height: 38px; }
+  .d-hero-actions { align-self: center; gap: 6px; flex-shrink: 0; }
+  .d-hero-actions .glass-btn, .d-avatar > span { width: 36px; height: 36px; }
+  .d-avatar > svg { display: none; }
+  .d-greet .logo-badge { width: 36px !important; height: 36px !important; }
 
   /* ---------- Home order: numbers and actions first ---------- */
   .d-page { display: flex; flex-direction: column; padding-top: 16px; }
   .d-page > * { margin-top: 0; margin-bottom: 0; }
-  .d-welcome { display: none; }
+  /* welcome card with the school picture stays on top */
+  .d-welcome {
+    order: 0; display: block; margin: 0 0 16px; min-height: 128px; padding: 18px 16px;
+    border-radius: 20px; border: 1px solid rgba(20, 10, 20, .06);
+    background: linear-gradient(110deg, #fff 0%, #fff 40%, var(--t-50) 75%, var(--t-100) 100%);
+    box-shadow: 0 1px 2px rgba(20, 10, 20, .04), 0 10px 22px -14px rgba(var(--t-shadow), .35);
+  }
+  .d-welcome-text { max-width: 60%; }
+  .d-welcome h2 { font-size: 18px; white-space: normal; line-height: 1.25; }
+  .d-welcome p { font-size: 13px; line-height: 1.45; color: #6b5a63; margin-top: 6px; }
+  .d-welcome-art { right: -4px; bottom: -4px; }
+  .d-welcome-art svg { width: 132px; height: auto; animation: m-float 5s ease-in-out infinite; }
   .d-stats { order: 1; }
   .d-section-head:has(+ .d-actions) { order: 2; }
   .d-actions { order: 3; }
@@ -114,6 +127,26 @@
     box-shadow: 0 6px 14px -8px rgba(var(--t-glow), .8);
   }
 
+  /* ---------- interactive feel: press feedback ---------- */
+  .d-stat, .d-action, .item, .card a, .wn-panel a, .btn, .g-pill, .tabs button, .bottom-nav a, .glass-btn, .d-avatar, .chip, .fab {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .14s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease;
+  }
+  .d-stat:active, .item:active, .btn:active, .g-pill:active, .tabs button:active, .chip:active { transform: scale(.97); }
+  .d-action:active .g-tile, .bottom-nav a:active .nav-ico, .glass-btn:active, .fab:active { transform: scale(.9); }
+  .d-action .g-tile { transition: transform .14s ease; }
+  .bottom-nav a.active .nav-ico { animation: m-pop .28s ease; }
+
+  /* ---------- gentle entrance ---------- */
+  .d-page > *, .page > .card, .page > .item, .page > .list > .item {
+    animation: m-rise .42s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  .d-page > :nth-child(2) { animation-delay: .04s; }
+  .d-page > :nth-child(3) { animation-delay: .08s; }
+  .d-page > :nth-child(4) { animation-delay: .12s; }
+  .d-page > :nth-child(5) { animation-delay: .16s; }
+  .d-page > :nth-child(n+6) { animation-delay: .2s; }
+
   /* ---------- docked bottom bar ---------- */
   .bottom-nav {
     left: 0; right: 0; bottom: 0; width: 100%; max-width: none; transform: none;
@@ -133,7 +166,16 @@
 }
 
 @media (max-width: 380px) {
-  .d-greet-hi { font-size: 16.5px; }
+  .d-greet-hi { font-size: 16px; }
+  .d-welcome-text { max-width: 64%; }
+  .d-welcome-art svg { width: 112px; }
   .d-action .g-tile { width: 50px; height: 50px; }
   .bottom-nav a { font-size: 10.5px; }
+}
+
+@keyframes m-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes m-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .d-page > *, .page > .card, .page > .item, .page > .list > .item, .d-welcome-art svg, .bottom-nav a.active .nav-ico { animation: none !important; }
 }
