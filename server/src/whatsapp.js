@@ -264,6 +264,8 @@ function mediaCacheFor(id) {
 const CAPTION_MAX = 1000; // WhatsApp captions are limited; longer text is sent as its own message
 // WhatsApp plays videos up to 16 MB in the chat; a bigger one goes as a file the parent taps to download
 const VIDEO_INLINE_MAX = 16 * 1024 * 1024;
+// photos/videos per album (one grouped bubble); more than this start a new album
+const ALBUM_MAX = 30;
 
 async function parentJid(sock, phone) {
   const jid = `${phone}@s.whatsapp.net`;
@@ -289,24 +291,52 @@ export async function sendToParent(id, phone, text, attachments = []) {
     return res?.key?.id || null;
   }
   const captionFits = body && body.length <= CAPTION_MAX;
-  let trackId = null;
-  for (let i = 0; i < attachments.length; i++) {
-    const a = attachments[i];
+  const gap = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // What each file becomes: photos and videos WhatsApp shows in the chat go into an album
+  // (one grouped bubble); big files, HEIC, MKV/AVI and PDFs go as separate files after it.
+  const inChat = [];
+  const asFiles = [];
+  for (const a of attachments) {
     const file = uploadPath(a.id);
     if (!file || !fs.existsSync(file)) continue;
-    const caption = i === 0 && captionFits ? body : undefined;
     const media = { url: file };
-    // WhatsApp plays MP4/MOV/3GP up to 16 MB in the chat; anything bigger or in another format goes as a video file
-    const bigVideo = a.kind === 'video' && (!INLINE_VIDEO.has(a.mime) || fs.statSync(file).size > VIDEO_INLINE_MAX);
-    // same for photos: JPG/PNG/WEBP up to 16 MB show as a picture; bigger ones or HEIC go as an image file
-    const bigImage = a.kind === 'image' && (!INLINE_IMAGE.has(a.mime) || fs.statSync(file).size > VIDEO_INLINE_MAX);
-    const content =
-      a.kind === 'image' && !bigImage ? { image: media, caption, mimetype: a.mime }
-      : a.kind === 'video' && !bigVideo ? { video: media, caption, mimetype: a.mime }
-      : { document: media, mimetype: a.mime, fileName: a.name || `${a.kind === 'image' ? 'photo' : 'video'}.${uploadKinds[a.mime]?.[1] || 'mp4'}`, caption };
+    const size = fs.statSync(file).size;
+    if (a.kind === 'image' && INLINE_IMAGE.has(a.mime) && size <= VIDEO_INLINE_MAX) inChat.push({ kind: 'image', content: { image: media, mimetype: a.mime } });
+    else if (a.kind === 'video' && INLINE_VIDEO.has(a.mime) && size <= VIDEO_INLINE_MAX) inChat.push({ kind: 'video', content: { video: media, mimetype: a.mime } });
+    else asFiles.push({ content: { document: media, mimetype: a.mime, fileName: a.name || `${a.kind === 'image' ? 'photo' : a.kind === 'video' ? 'video' : 'file'}.${uploadKinds[a.mime]?.[1] || 'bin'}` } });
+  }
+  const first = inChat[0] || asFiles[0];
+  if (first && captionFits) first.content.caption = body; // the message text sits under the first photo
+
+  let trackId = null;
+  const send = async (content) => {
     const res = await sock.sendMessage(to, content);
     trackId ||= res?.key?.id || null;
-    if (i < attachments.length - 1) await new Promise((r) => setTimeout(r, 1200)); // small gap between files
+  };
+  // albums of up to ALBUM_MAX photos/videos each; a single photo is just sent on its own
+  for (let i = 0; i < inChat.length; i += ALBUM_MAX) {
+    const group = inChat.slice(i, i + ALBUM_MAX);
+    let parentKey = null;
+    if (group.length > 1) {
+      try {
+        const parent = await sock.sendMessage(to, { album: {
+          expectedImageCount: group.filter((x) => x.kind === 'image').length,
+          expectedVideoCount: group.filter((x) => x.kind === 'video').length,
+        } });
+        parentKey = parent?.key || null;
+      } catch (e) {
+        console.warn('[wa] album not accepted, sending the photos one by one:', e.message);
+      }
+    }
+    for (const item of group) {
+      await send(parentKey ? { ...item.content, albumParentKey: parentKey } : item.content);
+      await gap(parentKey ? 500 : 1200); // small gap between files
+    }
+  }
+  for (const item of asFiles) {
+    await send(item.content);
+    await gap(1200);
   }
   if (body && !captionFits) {
     const res = await sock.sendMessage(to, { text: body });
