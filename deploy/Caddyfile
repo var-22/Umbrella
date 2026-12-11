@@ -8,7 +8,7 @@
 
 	# uploads: PDFs up to 50 MB (the app checks the exact limit)
 	request_body {
-		max_size 60MB
+		max_size 2100MB
 	}
 
 	reverse_proxy umbrella:4000 {

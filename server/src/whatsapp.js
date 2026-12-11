@@ -9,7 +9,7 @@ import pino from 'pino';
 import fs from 'node:fs';
 import path from 'node:path';
 import { q, notifyAdmins } from './db.js';
-import { uploadPath } from './routes/uploads.js';
+import { uploadPath, uploadKinds, INLINE_VIDEO, INLINE_IMAGE } from './routes/uploads.js';
 
 const AUTH_ROOT = path.resolve(process.env.DATA_DIR || './data', 'wa-auth');
 const logger = pino({ level: process.env.WA_LOG_LEVEL || 'warn' });
@@ -124,6 +124,9 @@ export async function connect(id, { phone } = {}) {
     syncFullHistory: false,
     connectTimeoutMs: 20000,
     qrTimeout: 60000,
+    // upload each photo/video to WhatsApp once per number, then reuse it for every parent
+    mediaCache: mediaCacheFor(s.id),
+    mediaUploadTimeoutMs: 60 * 60 * 1000, // big videos can take a while to upload
   });
   s.sock = sock;
   const retry = (ms) => { s.reconnectTimer = setTimeout(() => connect(s.id).catch((e) => console.error('[wa] reconnect', e)), ms); };
@@ -243,6 +246,21 @@ export async function remove(id) {
   sessions.delete(Number(id));
 }
 
+// Uploaded-media cache per school number (Baileys asks for get/set). Entries last 12 hours.
+const mediaCaches = new Map();
+function mediaCacheFor(id) {
+  if (!mediaCaches.has(id)) {
+    const store = new Map();
+    const TTL = 12 * 60 * 60 * 1000;
+    mediaCaches.set(id, {
+      get: (k) => { const e = store.get(k); if (!e) return undefined; if (Date.now() - e.at > TTL) { store.delete(k); return undefined; } return e.v; },
+      set: (k, v) => { store.set(k, { v, at: Date.now() }); if (store.size > 1000) store.delete(store.keys().next().value); },
+      del: (k) => store.delete(k),
+      flushAll: () => store.clear(),
+    });
+  }
+  return mediaCaches.get(id);
+}
 const CAPTION_MAX = 1000; // WhatsApp captions are limited; longer text is sent as its own message
 // WhatsApp plays videos up to 16 MB in the chat; a bigger one goes as a file the parent taps to download
 const VIDEO_INLINE_MAX = 16 * 1024 * 1024;
@@ -278,11 +296,14 @@ export async function sendToParent(id, phone, text, attachments = []) {
     if (!file || !fs.existsSync(file)) continue;
     const caption = i === 0 && captionFits ? body : undefined;
     const media = { url: file };
-    const bigVideo = a.kind === 'video' && fs.statSync(file).size > VIDEO_INLINE_MAX;
+    // WhatsApp plays MP4/MOV/3GP up to 16 MB in the chat; anything bigger or in another format goes as a video file
+    const bigVideo = a.kind === 'video' && (!INLINE_VIDEO.has(a.mime) || fs.statSync(file).size > VIDEO_INLINE_MAX);
+    // same for photos: JPG/PNG/WEBP up to 16 MB show as a picture; bigger ones or HEIC go as an image file
+    const bigImage = a.kind === 'image' && (!INLINE_IMAGE.has(a.mime) || fs.statSync(file).size > VIDEO_INLINE_MAX);
     const content =
-      a.kind === 'image' ? { image: media, caption, mimetype: a.mime }
+      a.kind === 'image' && !bigImage ? { image: media, caption, mimetype: a.mime }
       : a.kind === 'video' && !bigVideo ? { video: media, caption, mimetype: a.mime }
-      : { document: media, mimetype: a.mime, fileName: a.name || `video.${a.mime === 'video/quicktime' ? 'mov' : a.mime === 'video/3gpp' ? '3gp' : 'mp4'}`, caption };
+      : { document: media, mimetype: a.mime, fileName: a.name || `${a.kind === 'image' ? 'photo' : 'video'}.${uploadKinds[a.mime]?.[1] || 'mp4'}`, caption };
     const res = await sock.sendMessage(to, content);
     trackId ||= res?.key?.id || null;
     if (i < attachments.length - 1) await new Promise((r) => setTimeout(r, 1200)); // small gap between files

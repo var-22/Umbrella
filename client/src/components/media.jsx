@@ -1,14 +1,16 @@
 // Attachments: photos, videos and PDFs sent with a WhatsApp message
 import { useRef, useState } from 'react';
 import { Image as PhImage, VideoCamera, FilePdf, X, Paperclip } from '@phosphor-icons/react';
-import { api } from '../api.js';
+import { api, fileType } from '../api.js';
 
-const LIMIT = 20;
+const LIMIT = 100; // same as WhatsApp lets you share at once
 const ACCEPT = {
-  image: 'image/jpeg,image/png,image/webp',
-  video: 'video/mp4,video/3gpp,video/quicktime',
+  image: 'image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif',
+  video: 'video/*,.mp4,.mov,.m4v,.3gp,.mkv,.webm,.avi',
   document: 'application/pdf',
 };
+// iPhone HEIC photos can't be shown by most browsers: show a file tile instead
+const heic = (x) => /hei[cf]/i.test(`${x.mime || ''} ${x.name || ''}`);
 const fmtSize = (n) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 // Picker + thumbnails used in Compose
@@ -26,7 +28,8 @@ export function AttachPicker({ value = [], onChange, onError }) {
       if (count + 1 > LIMIT) { onError?.(`You can attach up to ${LIMIT} files`); break; }
       count += 1;
       const key = `${file.name}-${Date.now()}-${Math.random()}`;
-      const kind = file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : 'document';
+      const type = fileType(file);
+      const kind = type.startsWith('image/') ? 'image' : type.startsWith('video/') ? 'video' : 'document';
       const preview = kind !== 'document' ? URL.createObjectURL(file) : null;
       setUploading((u) => [...u, { key, name: file.name, kind, progress: 0, preview }]);
       try {
@@ -68,19 +71,20 @@ export function AttachPicker({ value = [], onChange, onError }) {
           ))}
           {uploading.map((u) => (
             <div key={u.key} className="attach-tile loading">
-              {u.preview && u.kind === 'image' ? <img src={u.preview} alt="" /> : <div className="attach-doc">{u.kind === 'video' ? <VideoCamera size={26} weight="duotone" /> : <FilePdf size={26} weight="duotone" />}</div>}
+              {u.preview && u.kind === 'image' && !heic(u) ? <img src={u.preview} alt="" /> : <div className="attach-doc">{u.kind === 'video' ? <VideoCamera size={26} weight="duotone" /> : <FilePdf size={26} weight="duotone" />}</div>}
               <div className="attach-progress"><span style={{ width: `${u.progress}%` }} /></div>
             </div>
           ))}
         </div>
       )}
-      <p className="hint" style={{ marginBottom: 0 }}>Photos up to 16 MB, videos and PDFs up to 50 MB. A video over 16 MB reaches parents as a video file they tap to download. The message text is sent as the caption.</p>
+      <p className="hint" style={{ marginBottom: 0 }}>Photos, videos and PDFs of any size up to 2 GB (WhatsApp’s limit). A photo or video over 16 MB reaches parents as a file they tap to download. The message text is sent as the caption.</p>
     </div>
   );
 }
 
 function MediaThumb({ a }) {
-  if (a.kind === 'image') return <img src={a.url} alt={a.name} loading="lazy" />;
+  if (a.kind === 'image' && !heic(a)) return <img src={a.url} alt={a.name} loading="lazy" />;
+  if (a.kind === 'image') return <div className="attach-doc"><PhImage size={26} weight="duotone" /><span>{a.name}</span></div>;
   if (a.kind === 'video') return (
     <div className="attach-video">
       <video src={`${a.url}#t=0.5`} muted preload="metadata" playsInline />
@@ -101,7 +105,13 @@ export function BubbleMedia({ attachments = [] }) {
   return (
     <div className="bubble-media">
       {attachments.map((a) =>
-        a.kind === 'image' ? <img key={a.id} src={a.url} alt={a.name} loading="lazy" />
+        a.kind === 'image' && !heic(a) ? <img key={a.id} src={a.url} alt={a.name} loading="lazy" />
+        : a.kind === 'image' ? (
+          <a key={a.id} className="bubble-doc" href={a.url} target="_blank" rel="noreferrer">
+            <PhImage size={28} weight="duotone" />
+            <span><b>{a.name}</b><small>Photo · {fmtSize(a.size)}</small></span>
+          </a>
+        )
         : a.kind === 'video' ? <video key={a.id} src={a.url} controls preload="metadata" playsInline />
         : (
           <a key={a.id} className="bubble-doc" href={a.url} target="_blank" rel="noreferrer">

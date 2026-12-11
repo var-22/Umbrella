@@ -107,7 +107,7 @@ $BEGIN
 $DOMAIN {
 	encode zstd gzip
 	request_body {
-		max_size 60MB
+		max_size 2100MB
 	}
 	reverse_proxy learning-umbrella:4000 {
 		flush_interval -1

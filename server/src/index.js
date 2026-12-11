@@ -227,10 +227,12 @@ app.use((err, req, res, _next) => {
 });
 
 const PORT = Number(process.env.PORT || 4000);
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Learning Umbrella server on http://localhost:${PORT}`);
   wa.autoStart();
   startQueue();
   // AI_WARMUP_ON_START=0 on a shared server: load the AI only when someone opens Compose
   if (process.env.AI_WARMUP_ON_START !== '0') setTimeout(() => warmUp().then((ok) => ok && console.log('[ai] writer ready')).catch(() => {}), 3000);
 });
+// big video uploads on a slow connection can take a long time (Node's default cuts them off after 5 minutes)
+server.requestTimeout = 2 * 60 * 60 * 1000;

@@ -54,13 +54,13 @@ export const api = {
       }
     }
   },
-  // Upload one file (photo / video / PDF) with progress (0-100)
+  // Upload one file (photo / video / PDF) with progress (0-100). No time limit: big videos take a while.
   upload(file, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/uploads');
       xhr.setRequestHeader('Authorization', `Bearer ${getToken()}`);
-      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+      xhr.setRequestHeader('Content-Type', fileType(file));
       xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
       xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
       xhr.onload = () => {
@@ -100,6 +100,14 @@ export function fmtWhen(s) {
   if (diff === 1) return `Yesterday, ${time}`;
   if (diff === -1) return `Tomorrow, ${time}`;
   return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
+// the file's type; browsers often leave it empty for MKV/AVI on Windows, so fall back to the extension
+const EXT_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', mp4: 'video/mp4', m4v: 'video/x-m4v',
+  mov: 'video/quicktime', '3gp': 'video/3gpp', mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo', pdf: 'application/pdf' };
+export function fileType(file) {
+  const ext = String(file.name || '').split('.').pop().toLowerCase();
+  return (file.type && file.type !== 'application/octet-stream' ? file.type : EXT_TYPES[ext]) || 'application/octet-stream';
 }
 
 export const fmtNum = (n) => Number(n || 0).toLocaleString('en-IN');
